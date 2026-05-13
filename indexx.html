@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>LAFA HOUSE - ناوەندی خانووەکان</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+
+    /* ========== لاپەڕەی چوونە ژوورەوە ========== */
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(145deg, #020617, #0f172a);
+      padding: 20px;
+    }
+    .login-box {
+      background: #1e293b;
+      padding: 35px 25px;
+      border-radius: 48px;
+      text-align: center;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+      border: 1px solid #334155;
+    }
+    .login-box h1 {
+      font-size: 2rem;
+      background: linear-gradient(135deg, #FFD166, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 15px;
+    }
+    .login-box p {
+      color: #94a3b8;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    .login-box input {
+      width: 100%;
+      padding: 14px 18px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 50px;
+      background: #0f172a;
+      color: white;
+      font-size: 1rem;
+    }
+    .login-box button {
+      background: #3b82f6;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      margin: 8px 5px;
+      width: calc(50% - 10px);
+    }
+    .guest-btn {
+      background: #475569;
+    }
+    .error-text {
+      color: #ef4444;
+      font-size: 0.8rem;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* ========== ناوەڕۆکی سەرەکی ========== */
+    .app-container {
+      display: none;
+      min-height: 100vh;
+    }
+    .header {
+      background: #1e293b;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #334155;
+    }
+    .logo {
+      font-size: 1.2rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #0f172a;
+      padding: 5px 12px;
+      border-radius: 40px;
+    }
+    .user-area i {
+      color: #f97316;
+    }
+    .menu-btn {
+      background: #0f172a;
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: white;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    /* مینیوی لایەن */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 200;
+      display: none;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -280px;
+      width: 280px;
+      height: 100%;
+      background: #1e293b;
+      z-index: 201;
+      transition: right 0.3s;
+      box-shadow: -5px 0 25px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.open {
+      right: 0;
+    }
+    .drawer-header {
+      padding: 30px 20px;
+      text-align: center;
+      border-bottom: 1px solid #334155;
+    }
+    .drawer-avatar {
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, #f97316, #db2777);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      font-size: 2rem;
+    }
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px 24px;
+      cursor: pointer;
+      color: #cbd5e1;
+    }
+    .drawer-item:hover {
+      background: #334155;
+    }
+    .drawer-footer {
+      margin-top: auto;
+      border-top: 1px solid #334155;
+      padding: 15px 0;
+    }
+
+    /* کارتەکان */
+    .cards-container {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-height: calc(100vh - 70px);
+      overflow-y: auto;
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      cursor: pointer;
+    }
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+    .card-body {
+      padding: 15px;
+    }
+    .card-price {
+      color: #4ade80;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    .card button {
+      width: calc(100% - 30px);
+      margin: 0 15px 15px;
+      padding: 10px;
+      background: #f97316;
+      border: none;
+      border-radius: 40px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .empty-msg {
+      text-align: center;
+      padding: 40px;
+      color: #94a3b8;
+    }
+
+    /* فۆرمی زیادکردن */
+    .form-container {
+      padding: 20px;
+      display: none;
+    }
+    .form-box {
+      background: #1e293b;
+      border-radius: 28px;
+      padding: 25px;
+    }
+    .form-box input {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      background: #0f172a;
+      border: none;
+      border-radius: 40px;
+      color: white;
+    }
+    .form-box button {
+      width: 100%;
+      padding: 14px;
+      background: #3b82f6;
+      border: none;
+      border-radius: 40px;
+      color: white;
+      font-weight: bold;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      padding: 10px 20px;
+      border-radius: 50px;
+      z-index: 300;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .toast.error {
+      background: #ef4444;
+    }
+  </style>
+</head>
+<body>
+
+<!-- لاپەڕەی چوونە ژوورەوە -->
+<div id="loginPage" class="login-container">
+  <div class="login-box">
+    <h1><i class="fas fa-home"></i> LAFA HOUSE</h1>
+    <p>✨ فرۆشتن و کرێی خانوو ✨</p>
+    <input type="email" id="emailInput" placeholder="ئیمەیڵ" value="admin@lafa.com">
+    <input type="password" id="passwordInput" placeholder="تێپەڕەوشە" value="admin123">
+    <div>
+      <button id="loginBtn">🔐 چوونە ژوورەوە</button>
+      <button id="guestBtn" class="guest-btn">👤 میوان</button>
+    </div>
+    <div id="loginError" class="error-text"></div>
+  </div>
+</div>
+
+<!-- ناوەڕۆکی سەرەکی -->
+<div id="appPage" class="app-container">
+  <div class="header">
+    <div class="logo"><i class="fas fa-building"></i> LAFA HOUSE</div>
+    <div class="user-area">
+      <i class="fas fa-user-circle"></i>
+      <span id="userNameText">میوان</span>
+    </div>
+    <button class="menu-btn" id="menuBtn"><i class="fas fa-bars"></i></button>
+  </div>
+
+  <!-- مینیوی لایەن -->
+  <div id="overlay" class="overlay"></div>
+  <div id="drawer" class="drawer">
+    <div class="drawer-header">
+      <div class="drawer-avatar"><i class="fas fa-user"></i></div>
+      <h3 id="drawerName">میوان</h3>
+      <p style="font-size:0.7rem; color:#94a3b8;" id="drawerRole"></p>
+    </div>
+    <div class="drawer-item" id="homeMenuItem"><i class="fas fa-home"></i> خانووەکان</div>
+    <div class="drawer-item" id="addMenuItem"><i class="fas fa-plus-circle"></i> زیادکردن</div>
+    <div class="drawer-footer">
+      <div class="drawer-item" id="logoutMenuItem"><i class="fas fa-sign-out-alt"></i> دەرچوون</div>
+    </div>
+  </div>
+
+  <!-- لاپەڕەی خانووەکان -->
+  <div id="homePanel" class="cards-container"></div>
+
+  <!-- لاپەڕەی زیادکردن -->
+  <div id="addPanel" class="form-container">
+    <div class="form-box">
+      <h3><i class="fas fa-plus-circle"></i> زیادکردنی خانووی نوێ</h3>
+      <input type="text" id="houseLocation" placeholder="ناوی شوێن (وێک: هەولێر - عەنکاوە)">
+      <input type="number" id="housePrice" placeholder="نرخ ($)">
+      <input type="number" id="houseRooms" placeholder="ژمارەی ژوورەکان">
+      <input type="number" id="houseArea" placeholder="ڕووبەر (م²)">
+      <button id="submitHouseBtn">✅ زیادکردن</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ========== داتا ==========
+  let housesList = [
+    { id: 1, location: "هەولێر - عەنکاوە", price: 120000, rooms: 4, area: 250, likes: 5, img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600" },
+    { id: 2, location: "سلێمانی - چوارقوڕنە", price: 98000, rooms: 3, area: 200, likes: 3, img: "https://images.unsplash.com/photo-1600596542815-14ad4c9cb4c4?w=600" },
+    { id: 3, location: "هەولێر - بریاری", price: 450, rooms: 2, area: 110, likes: 7, img: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600" }
+  ];
+  let currentUserId = null;
+  let currentUserName = null;
+  let nextHouseId = 4;
+
+  // ========== هەڵگرتن و بارکردن ==========
+  function saveHouses() {
+    localStorage.setItem("lafa_houses", JSON.stringify(housesList));
+  }
+  function loadHouses() {
+    let saved = localStorage.getItem("lafa_houses");
+    if (saved) {
+      housesList = JSON.parse(saved);
+      nextHouseId = Math.max(...housesList.map(h => h.id), 0) + 1;
+    }
+  }
+
+  // ========== نیشاندانی کارتەکان ==========
+  function displayHouses() {
+    let container = document.getElementById("homePanel");
+    if (!container) return;
+    if (housesList.length === 0) {
+      container.innerHTML = '<div class="empty-msg">⚠️ هیچ خانوویەک نییە، یەکەم خانوو زیاد بکە</div>';
+      return;
+    }
+    let html = '';
+    for (let i = 0; i < housesList.length; i++) {
+      let h = housesList[i];
+      html += `
+        <div class="card" data-id="${h.id}">
+          <img src="${h.img}" onerror="this.src='https://placehold.co/600x400/1e293b/white?text=LAFA'">
+          <div class="card-body">
+            <p><i class="fas fa-map-marker-alt"></i> ${h.location}</p>
+            <p class="card-price">💰 ${h.price.toLocaleString()}$</p>
+            <p><i class="fas fa-bed"></i> ${h.rooms} ژوور | 📐 ${h.area} م²</p>
+          </div>
+          <button class="like-btn"><i class="fas fa-heart"></i> Like (${h.likes})</button>
+        </div>
+      `;
+    }
+    container.innerHTML = html;
+
+    // زیادکردنی ڕووداوەکان
+    let cards = document.querySelectorAll('.card');
+    for (let i = 0; i < cards.length; i++) {
+      let card = cards[i];
+      let id = parseInt(card.getAttribute('data-id'));
+      let likeBtn = card.querySelector('.like-btn');
+      likeBtn.onclick = function(e) {
+        e.stopPropagation();
+        likeHouseById(id);
+      };
+      card.onclick = function() {
+        showHouseDetails(id);
+      };
+    }
+  }
+
+  function likeHouseById(id) {
+    for (let i = 0; i < housesList.length; i++) {
+      if (housesList[i].id === id) {
+        housesList[i].likes++;
+        saveHouses();
+        displayHouses();
+        showToast(`❤️ ${housesList[i].location} لایک کرا`);
+        break;
+      }
+    }
+  }
+
+  function showHouseDetails(id) {
+    let house = null;
+    for (let i = 0; i < housesList.length; i++) {
+      if (housesList[i].id === id) {
+        house = housesList[i];
+        break;
+      }
+    }
+    if (house) {
+      alert(`🏠 ${house.location}\n💰 نرخ: ${house.price}$\n🛏️ ژوورەکان: ${house.rooms}\n📐 ڕووبەر: ${house.area} م²\n❤️ لایک: ${house.likes}`);
+    }
+  }
+
+  // ========== زیادکردنی خانوو ==========
+  function addNewHouseItem() {
+    let location = document.getElementById("houseLocation").value.trim();
+    let price = parseFloat(document.getElementById("housePrice").value);
+    let rooms = parseInt(document.getElementById("houseRooms").value) || 3;
+    let area = parseInt(document.getElementById("houseArea").value) || 150;
+
+    if (location === "" || isNaN(price)) {
+      showToast("تکایە ناو و نرخ دیاری بکە", true);
+      return;
+    }
+
+    let newHouse = {
+      id: nextHouseId,
+      location: location,
+      price: price,
+      rooms: rooms,
+      area: area,
+      likes: 0,
+      img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600"
+    };
+    housesList.push(newHouse);
+    nextHouseId++;
+    saveHouses();
+    displayHouses();
+
+    // پاککردنەوەی فۆرم
+    document.getElementById("houseLocation").value = "";
+    document.getElementById("housePrice").value = "";
+    document.getElementById("houseRooms").value = "";
+    document.getElementById("houseArea").value = "";
+
+    // گەڕانەوە بۆ لاپەڕەی خانووەکان
+    showHomePanel();
+    showToast(`✅ ${location} زیاد کرا!`);
+  }
+
+  // ========== گۆڕینی لاپەڕەکان ==========
+  function showHomePanel() {
+    document.getElementById("homePanel").style.display = "flex";
+    document.getElementById("addPanel").style.display = "none";
+    displayHouses();
+  }
+  function showAddPanel() {
+    document.getElementById("homePanel").style.display = "none";
+    document.getElementById("addPanel").style.display = "block";
+  }
+
+  // ========== مینیوی لایەن ==========
+  function openDrawer() {
+    document.getElementById("drawer").classList.add("open");
+    document.getElementById("overlay").style.display = "block";
+  }
+  function closeDrawer() {
+    document.getElementById("drawer").classList.remove("open");
+    document.getElementById("overlay").style.display = "none";
+  }
+  function toggleDrawer() {
+    let drawer = document.getElementById("drawer");
+    if (drawer.classList.contains("open")) {
+      closeDrawer();
+    } else {
+      openDrawer();
+    }
+  }
+
+  // ========== چوونە ژوورەوە ==========
+  function loginAsAdmin() {
+    currentUserId = "admin";
+    currentUserName = "ئەدمین";
+    document.getElementById("userNameText").innerHTML = "<i class='fas fa-crown'></i> ئەدمین";
+    document.getElementById("drawerName").innerText = "ئەدمین";
+    document.getElementById("drawerRole").innerHTML = "<i class='fas fa-crown'></i> ئەدمین";
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("appPage").style.display = "block";
+    loadHouses();
+    showHomePanel();
+    showToast("✅ بەخێربێیت ئەدمین!");
+  }
+
+  function enterAsGuest() {
+    currentUserId = null;
+    currentUserName = "میوان";
+    document.getElementById("userNameText").innerText = "میوان";
+    document.getElementById("drawerName").innerText = "میوان";
+    document.getElementById("drawerRole").innerHTML = "میوان";
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("appPage").style.display = "block";
+    loadHouses();
+    showHomePanel();
+    showToast("👤 بەخێربێیت وەک میوان");
+  }
+
+  function logoutUser() {
+    currentUserId = null;
+    currentUserName = null;
+    document.getElementById("appPage").style.display = "none";
+    document.getElementById("loginPage").style.display = "flex";
+    document.getElementById("emailInput").value = "admin@lafa.com";
+    document.getElementById("passwordInput").value = "admin123";
+    closeDrawer();
+    showToast("سەرکەوتوو دەرچویت");
+  }
+
+  function handleLogin() {
+    let email = document.getElementById("emailInput").value;
+    let password = document.getElementById("passwordInput").value;
+    let errorDiv = document.getElementById("loginError");
+
+    if (email === "admin@lafa.com" && password === "admin123") {
+      errorDiv.style.display = "none";
+      loginAsAdmin();
+    } else {
+      errorDiv.style.display = "block";
+      errorDiv.innerText = "ئیمەیڵ یان تێپەڕەوشە هەڵەیە! (admin@lafa.com / admin123)";
+      showToast("ئیمەیڵ یان تێپەڕەوشە هەڵەیە", true);
+    }
+  }
+
+  // ========== Toast ==========
+  function showToast(msg, isError = false) {
+    let toast = document.createElement("div");
+    toast.className = "toast";
+    if (isError) toast.classList.add("error");
+    toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${msg}`;
+    document.body.appendChild(toast);
+    setTimeout(function() {
+      toast.remove();
+    }, 2500);
+  }
+
+  // ========== ڕێکخستنی ڕووداوەکان (بە شێوەی تاقیکراو) ==========
+  function setupEvents() {
+    // Login page buttons
+    let loginBtn = document.getElementById("loginBtn");
+    let guestBtn = document.getElementById("guestBtn");
+    if (loginBtn) loginBtn.onclick = handleLogin;
+    if (guestBtn) guestBtn.onclick = enterAsGuest;
+
+    // Menu drawer
+    let menuBtn = document.getElementById("menuBtn");
+    let overlay = document.getElementById("overlay");
+    if (menuBtn) menuBtn.onclick = toggleDrawer;
+    if (overlay) overlay.onclick = closeDrawer;
+
+    // Drawer items
+    let homeMenuItem = document.getElementById("homeMenuItem");
+    let addMenuItem = document.getElementById("addMenuItem");
+    let logoutMenuItem = document.getElementById("logoutMenuItem");
+
+    if (homeMenuItem) homeMenuItem.onclick = function() { closeDrawer(); showHomePanel(); };
+    if (addMenuItem) addMenuItem.onclick = function() { closeDrawer(); showAddPanel(); };
+    if (logoutMenuItem) logoutMenuItem.onclick = function() { closeDrawer(); logoutUser(); };
+
+    // Add house button
+    let submitBtn = document.getElementById("submitHouseBtn");
+    if (submitBtn) submitBtn.onclick = addNewHouseItem;
+  }
+
+  // ========== دەستپێکردن ==========
+  setupEvents();
+</script>
+</body>
+</html>
